@@ -1,0 +1,13 @@
+# Python development artifacts
+**/__pycache__/
+*.pyc
+backend/venv/
+.env
+
+# Node/React development artifacts
+**/node_modules/
+frontend/dist/
+.eslintcache
+
+# Local database locks / OS metadata
+.DS_Store

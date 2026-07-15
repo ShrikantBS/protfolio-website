@@ -1,0 +1,57 @@
+version: '3.8'
+
+services:
+  # 1. The Data Tier: Managed PostgreSQL database
+  db:
+    image: postgres:15-alpine
+    container_name: portfolio_db_container
+    restart: always
+    environment:
+      POSTGRES_DB: portfolio_db
+      POSTGRES_USER: portfolio_user
+      POSTGRES_PASSWORD: secure_password_123
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  # 2. The Logic Tier: Django REST API application
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: portfolio_backend_container
+    restart: always
+    command: >
+      sh -c "python manage.py migrate &&
+             python manage.py runserver 0.0.0.0:8000"
+    volumes:
+      - ./backend:/app
+    ports:
+      - "8000:8000"
+    environment:
+      - DB_HOST=db
+      - DB_NAME=portfolio_db
+      - DB_USER=portfolio_user
+      - DB_PASSWORD=secure_password_123
+      - DB_PORT=5432
+    depends_on:
+      - db
+
+  # 3. The Presentation Tier: React Framework application
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: portfolio_frontend_container
+    restart: always
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    ports:
+      - "5173:5173"
+    depends_on:
+      - backend
+
+volumes:
+  postgres_data:
